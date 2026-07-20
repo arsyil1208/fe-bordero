@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react'
 import { formatBytes, getExt, detectPeriod, detectCategory } from '../utils/fileUtils'
 
 const CATEGORY_STYLE = {
-  premi: { bg: '#ede9fe', color: '#4338ca', border: '#a5b4fc' },
-  claim: { bg: '#dbeafe', color: '#1d4ed8', border: '#93c5fd' },
+  all: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1' },
+  premi: { bg: '#f0fdfa', color: '#0f766e', border: '#5eead4' },
+  claim: { bg: '#f8fafc', color: '#475569', border: '#cbd5e1' },
 }
 
 /**
@@ -23,7 +24,7 @@ export default function FileItem({ file, onRemove, onChange }) {
   // Bubble up changes to parent
   useEffect(() => {
     onChange({ category, period, recDate })
-  }, [category, period, recDate])
+  }, [category, onChange, period, recDate])
 
   const catStyle = CATEGORY_STYLE[category]
 
@@ -34,7 +35,7 @@ export default function FileItem({ file, onRemove, onChange }) {
     >
       {/* Extension badge */}
       <div
-        className="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+        className="rounded-2 d-flex align-items-center justify-content-center shrink-0 fw-bold"
         style={{
           width: 40,
           height: 40,
@@ -48,7 +49,7 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* File info */}
-      <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      <div className="grow" style={{ minWidth: 0 }}>
         <div
           className="fw-semibold text-dark text-truncate"
           style={{ fontSize: 13 }}
@@ -64,7 +65,7 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* Controls */}
-      <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap justify-content-end">
+      <div className="d-flex align-items-center gap-2 shrink-0 flex-wrap justify-content-end">
         {/* Category */}
         <select
           className="form-select form-select-sm fw-semibold"
@@ -78,6 +79,7 @@ export default function FileItem({ file, onRemove, onChange }) {
             border: `1.5px solid ${catStyle.border}`,
           }}
         >
+          <option value="all">All</option>
           <option value="premi">Premi</option>
           <option value="claim">Claim</option>
         </select>

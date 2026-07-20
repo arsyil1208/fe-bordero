@@ -2,10 +2,8 @@ import { useState } from 'react'
 import CedantSearch  from '../components/CedantSearch'
 import Dropzone      from '../components/Dropzone'
 import FileItem      from '../components/FileItem'
-import StatCard      from '../components/StatCard'
 import StepIndicator from '../components/StepIndicator'
 import Toast         from '../components/Toast'
-import { STATS }     from '../constants/data'
 
 export default function UploadPage() {
   const [cedant,   setCedant]   = useState(null)
@@ -129,140 +127,109 @@ export default function UploadPage() {
   return (
     <main className="p-4" style={{ background: '#f1f5f9', minHeight: '100vh' }}>
 
-      {/* Stats row */}
-      <div className="row g-3 mb-4">
-        {STATS.map((s) => (
-          <div key={s.label} className="col-12 col-md-4">
-            <StatCard {...s} />
+      {/* Page header + progress */}
+      <div className="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+        <div>
+          <div className="fw-bold text-dark" style={{ fontSize: 17 }}>
+            Upload Bordero
           </div>
-        ))}
+          <div className="text-secondary" style={{ fontSize: 12.5 }}>
+            Unggah file bordero premi &amp; klaim dalam format Excel
+          </div>
+        </div>
+        <StepIndicator step={currentStep} />
       </div>
 
-      {/* Upload card */}
-      <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-
-        {/* Card header */}
-        <div className="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3 px-4">
-          <div>
-            <div className="fw-bold text-dark" style={{ fontSize: 15 }}>
-              Upload Bordero
-            </div>
-            <div className="text-secondary" style={{ fontSize: 12 }}>
-              Unggah file bordero premi &amp; klaim dalam format Excel
-            </div>
-          </div>
-          <StepIndicator step={currentStep} />
+      {/* Panel 1 — Pilih Cedant */}
+      <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
+        <div className="fw-semibold mb-2" style={{ fontSize: 13 }}>
+          Cari &amp; Pilih Cedant (Status Aktif)
         </div>
+        <CedantSearch selected={cedant} onSelect={setCedant} />
+      </div>
 
-        {/* Card body */}
-        <div className="card-body px-4 py-4">
+      {/* Panel 2 — Dropzone */}
+      <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
+        <div className="fw-semibold mb-2" style={{ fontSize: 13 }}>
+          Upload File Bordero
+        </div>
+        <Dropzone onFiles={handleFiles} />
+      </div>
 
-          {/* Step 1 — Pilih Cedant */}
-          <div className="mb-4">
-            <div className="d-flex align-items-center gap-2 fw-semibold mb-2" style={{ fontSize: 13 }}>
-              <span
-                className="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
-                style={{ width: 20, height: 20, fontSize: 10, background: '#6366f1' }}
-              >
-                1
-              </span>
-              Cari &amp; Pilih Cedant (Status Aktif)
-            </div>
-            <CedantSearch selected={cedant} onSelect={setCedant} />
-          </div>
-
-          {/* Step 2 — Dropzone */}
-          <div className="mb-4">
-            <div className="d-flex align-items-center gap-2 fw-semibold mb-2" style={{ fontSize: 13 }}>
-              <span
-                className="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
-                style={{ width: 20, height: 20, fontSize: 10, background: '#6366f1' }}
-              >
-                2
-              </span>
-              Upload File Bordero
-            </div>
-            <Dropzone onFiles={handleFiles} />
-          </div>
-
-          {/* Step 3 — File list */}
-          {files.length > 0 && (
-            <div className="mb-2">
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <span className="fw-semibold" style={{ fontSize: 13 }}>
-                  Dokumen yang Diunggah
-                </span>
-                <span
-                  className="badge rounded-pill text-white"
-                  style={{ fontSize: 11, background: '#6366f1' }}
-                >
-                  {files.length}
-                </span>
-              </div>
-              <div className="d-flex flex-column gap-2">
-                {files.map((f, i) => (
-                  <FileItem
-                    key={`${f.name}-${i}`}
-                    file={f}
-                    onRemove={() => removeFile(i)}
-                    onChange={(meta) => updateMeta(i, meta)}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Empty hint when cedant selected but no files yet */}
-          {files.length === 0 && cedant && (
-            <div
-              className="text-center text-secondary rounded-3 border py-4"
-              style={{ fontSize: 13, background: '#f8fafc', borderStyle: 'dashed' }}
+      {/* Panel 3 — File list */}
+      {files.length > 0 && (
+        <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <span className="fw-semibold" style={{ fontSize: 13 }}>
+              Dokumen yang Diunggah
+            </span>
+            <span
+              className="badge rounded-pill text-white"
+              style={{ fontSize: 11, background: '#0f766e' }}
             >
-              Belum ada file. Seret atau klik area di atas untuk menambahkan.
-            </div>
-          )}
+              {files.length}
+            </span>
+          </div>
+          <div className="d-flex flex-column gap-2">
+            {files.map((f, i) => (
+              <FileItem
+                key={`${f.name}-${i}`}
+                file={f}
+                onRemove={() => removeFile(i)}
+                onChange={(meta) => updateMeta(i, meta)}
+              />
+            ))}
+          </div>
         </div>
+      )}
 
-        {/* Card footer — action buttons */}
+      {/* Empty hint when cedant selected but no files yet */}
+      {files.length === 0 && cedant && (
         <div
-          className="card-footer bg-light border-top d-flex justify-content-end gap-2 px-4 py-3"
+          className="text-center text-secondary rounded-3 border py-4 mb-3"
+          style={{ fontSize: 13, background: '#fff', borderStyle: 'dashed' }}
         >
-          <button
-            className="btn btn-outline-secondary"
-            onClick={handleCancel}
-            disabled={loading}
-            style={{ fontSize: 13.5 }}
-          >
-            Batal
-          </button>
-          <button
-            className="btn text-white fw-semibold"
-            onClick={handleUpload}
-            disabled={loading || !cedant || files.length === 0}
-            style={{
-              fontSize: 13.5,
-              background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
-              boxShadow: '0 4px 14px rgba(99,102,241,0.35)',
-              opacity: loading || !cedant || files.length === 0 ? 0.6 : 1,
-            }}
-          >
-            {loading ? (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm me-2"
-                  role="status"
-                  aria-hidden="true"
-                />
-                Mengupload...
-              </>
-            ) : (
-              <>
-                <i className="bi bi-cloud-arrow-up me-1" />
-                Upload {files.length > 0 ? `(${files.length} file)` : ''}
-              </>
-            )}
-          </button>
+          Belum ada file. Seret atau klik area di atas untuk menambahkan.
         </div>
+      )}
+
+      {/* Action buttons */}
+      <div className="d-flex justify-content-end gap-2">
+        <button
+          className="btn btn-outline-secondary"
+          onClick={handleCancel}
+          disabled={loading}
+          style={{ fontSize: 13.5 }}
+        >
+          Batal
+        </button>
+        <button
+          className="btn text-white fw-semibold"
+          onClick={handleUpload}
+          disabled={loading || !cedant || files.length === 0}
+          style={{
+            fontSize: 13.5,
+            background: '#0f766e',
+            border: 'none',
+            opacity: loading || !cedant || files.length === 0 ? 0.6 : 1,
+          }}
+        >
+          {loading ? (
+            <>
+              <span
+                className="spinner-border spinner-border-sm me-2"
+                role="status"
+                aria-hidden="true"
+              />
+              Mengupload...
+            </>
+          ) : (
+            <>
+              <i className="bi bi-cloud-arrow-up me-1" />
+              Upload {files.length > 0 ? `(${files.length} file)` : ''}
+            </>
+          )}
+        </button>
       </div>
 
       {/* Toast notifications */}

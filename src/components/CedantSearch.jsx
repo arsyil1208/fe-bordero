@@ -34,10 +34,10 @@ export default function CedantSearch({ selected, onSelect }) {
     return (
       <div
         className="d-flex align-items-center gap-2 rounded-2 border px-3 py-2"
-        style={{ background: '#ede9fe', borderColor: '#c4b5fd', fontSize: 13.5 }}
+        style={{ background: '#f0fdfa', borderColor: '#5eead4', fontSize: 13.5 }}
       >
-        <i className="bi bi-building-check" style={{ color: '#6366f1' }} />
-        <span className="fw-semibold" style={{ color: '#4338ca' }}>
+        <i className="bi bi-building-check" style={{ color: '#0f766e' }} />
+        <span className="fw-semibold" style={{ color: '#0f766e' }}>
           {selected.code} — {selected.name}
         </span>
         <button
@@ -51,7 +51,6 @@ export default function CedantSearch({ selected, onSelect }) {
     )
   }
 
-  // ── Search state ────────────────────────────────────────────────────────────
   return (
     <div className="position-relative" ref={containerRef}>
       <div className="input-group">

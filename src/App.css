@@ -1,1 +1,10 @@
 /* intentionally empty — all styling via Tailwind + Bootstrap */
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin {
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
