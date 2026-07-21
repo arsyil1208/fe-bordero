@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import CedantSearch  from '../components/CedantSearch'
-import Dropzone      from '../components/Dropzone'
-import FileItem      from '../components/FileItem'
-import StepIndicator from '../components/StepIndicator'
-import Toast         from '../components/Toast'
+import CedantSearch from '../components/CedantSearch'
+import Dropzone     from '../components/Dropzone'
+import FileItem     from '../components/FileItem'
+import Toast        from '../components/Toast'
 
 export default function UploadPage() {
   const [cedant,   setCedant]   = useState(null)
   const [files,    setFiles]    = useState([])   // File[]
-  const [metadata, setMetadata] = useState({})   // { [index]: { category, period, recDate } }
+  const [, setMetadata] = useState({})   // { [index]: { category, cob, period, recDate } }
   const [loading,  setLoading]  = useState(false)
   const [toasts,   setToasts]   = useState([])
 
@@ -46,8 +45,9 @@ export default function UploadPage() {
     setMetadata((prev) => ({ ...prev, [idx]: meta }))
   }
 
-  // ── Upload handler — kirim ke FastAPI ─────────────────────────────────────
-  const handleUpload = async () => {
+  // ── Upload handler ─────────────────────────────────────────────────────────
+  // NOTE: belum tersambung ke backend/database — ini baru simulasi tampilan.
+  const handleUpload = () => {
     if (!cedant) {
       addToast('Pilih cedant terlebih dahulu', 'error')
       return
@@ -58,60 +58,13 @@ export default function UploadPage() {
     }
 
     setLoading(true)
-
-    try {
-      // Kirim tiap file satu per satu supaya metadata per-file bisa disertakan
-      let successCount = 0
-      for (let i = 0; i < files.length; i++) {
-        const meta = metadata[i] || {}
-        const formData = new FormData()
-        formData.append('files', files[i])
-        formData.append('cedant_code', cedant.code)
-        formData.append('cedant_name', cedant.name)
-        formData.append('category', meta.category || 'premi')
-        formData.append('period', _periodToLabel(meta.period))  // "2025-06" → "Q2 2025"
-        formData.append('received_date', meta.recDate || '')
-
-        const res = await fetch('http://localhost:8000/api/upload', {
-          method: 'POST',
-          body: formData,
-        })
-
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          addToast(`Gagal: ${files[i].name} — ${err.detail || res.statusText}`, 'error')
-          continue
-        }
-
-        const data = await res.json()
-        const item = Array.isArray(data) ? data[0] : data
-        if (item?.success) {
-          successCount++
-        } else {
-          addToast(`Error: ${item?.message || files[i].name}`, 'error')
-        }
-      }
-
-      if (successCount > 0) {
-        addToast(`${successCount} file berhasil diupload untuk ${cedant.name}`)
-        setFiles([])
-        setMetadata({})
-        setCedant(null)
-      }
-    } catch (err) {
-      addToast(`Koneksi ke server gagal: ${err.message}`, 'error')
-    } finally {
+    setTimeout(() => {
+      addToast(`${files.length} file berhasil diupload untuk ${cedant.name}`)
+      setFiles([])
+      setMetadata({})
+      setCedant(null)
       setLoading(false)
-    }
-  }
-
-  // Konversi "2025-06" → "Q2 2025"
-  const _periodToLabel = (monthVal) => {
-    if (!monthVal) return ''
-    const [year, month] = monthVal.split('-')
-    const qMap = { '03': 'Q1', '06': 'Q2', '09': 'Q3', '12': 'Q4' }
-    const q = qMap[month] || `M${month}`
-    return `${q} ${year}`
+    }, 600)
   }
 
   // ── Reset all ───────────────────────────────────────────────────────────────
@@ -121,56 +74,39 @@ export default function UploadPage() {
     setCedant(null)
   }
 
-  // Current step for StepIndicator (1 | 2 | 3)
-  const currentStep = cedant ? (files.length > 0 ? 3 : 2) : 1
-
   return (
     <main className="p-4" style={{ background: '#f1f5f9', minHeight: '100vh' }}>
 
-      {/* Page header + progress */}
-      <div className="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+      {/* Page header */}
+      <div className="mb-3">
+        <div className="fw-bold text-dark" style={{ fontSize: 17 }}>
+          Upload Bordero
+        </div>
+        <div className="text-secondary" style={{ fontSize: 12.5 }}>
+          Unggah file bordero premi &amp; klaim dalam format Excel
+        </div>
+      </div>
+
+      {/* Satu panel: cedant + dropzone + daftar file */}
+      <div className="bg-white rounded-4 p-4 mb-3">
+        <div className="mb-2">
+          <label className="form-label fw-semibold" style={{ fontSize: 13 }}>
+            Cedant
+          </label>
+          <CedantSearch selected={cedant} onSelect={setCedant} />
+        </div>
+
+        <hr className="my-4" style={{ borderColor: '#f1f5f9' }} />
+
         <div>
-          <div className="fw-bold text-dark" style={{ fontSize: 17 }}>
-            Upload Bordero
-          </div>
-          <div className="text-secondary" style={{ fontSize: 12.5 }}>
-            Unggah file bordero premi &amp; klaim dalam format Excel
-          </div>
+          <label className="form-label fw-semibold" style={{ fontSize: 13 }}>
+            File
+          </label>
+          <Dropzone onFiles={handleFiles} />
         </div>
-        <StepIndicator step={currentStep} />
-      </div>
 
-      {/* Panel 1 — Pilih Cedant */}
-      <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
-        <div className="fw-semibold mb-2" style={{ fontSize: 13 }}>
-          Cari &amp; Pilih Cedant (Status Aktif)
-        </div>
-        <CedantSearch selected={cedant} onSelect={setCedant} />
-      </div>
-
-      {/* Panel 2 — Dropzone */}
-      <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
-        <div className="fw-semibold mb-2" style={{ fontSize: 13 }}>
-          Upload File Bordero
-        </div>
-        <Dropzone onFiles={handleFiles} />
-      </div>
-
-      {/* Panel 3 — File list */}
-      {files.length > 0 && (
-        <div className="bg-white rounded-4 p-4 mb-3" style={{ borderLeft: '3px solid #0f766e' }}>
-          <div className="d-flex align-items-center gap-2 mb-3">
-            <span className="fw-semibold" style={{ fontSize: 13 }}>
-              Dokumen yang Diunggah
-            </span>
-            <span
-              className="badge rounded-pill text-white"
-              style={{ fontSize: 11, background: '#0f766e' }}
-            >
-              {files.length}
-            </span>
-          </div>
-          <div className="d-flex flex-column gap-2">
+        {files.length > 0 && (
+          <div className="d-flex flex-column gap-2 mt-3">
             {files.map((f, i) => (
               <FileItem
                 key={`${f.name}-${i}`}
@@ -180,18 +116,8 @@ export default function UploadPage() {
               />
             ))}
           </div>
-        </div>
-      )}
-
-      {/* Empty hint when cedant selected but no files yet */}
-      {files.length === 0 && cedant && (
-        <div
-          className="text-center text-secondary rounded-3 border py-4 mb-3"
-          style={{ fontSize: 13, background: '#fff', borderStyle: 'dashed' }}
-        >
-          Belum ada file. Seret atau klik area di atas untuk menambahkan.
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Action buttons */}
       <div className="d-flex justify-content-end gap-2">
@@ -216,11 +142,7 @@ export default function UploadPage() {
         >
           {loading ? (
             <>
-              <span
-                className="spinner-border spinner-border-sm me-2"
-                role="status"
-                aria-hidden="true"
-              />
+              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
               Mengupload...
             </>
           ) : (
@@ -232,7 +154,6 @@ export default function UploadPage() {
         </button>
       </div>
 
-      {/* Toast notifications */}
       <Toast toasts={toasts} />
     </main>
   )

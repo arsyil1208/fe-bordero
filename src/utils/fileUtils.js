@@ -20,15 +20,28 @@ export function getExt(name) {
 }
 
 /**
- * Auto-detect period (YYYY-MM) from filename containing e.g. "Q2 2025"
+ * Auto-detect period (YYYY-MM) from filename containing pola kuartal, misal:
+ * - "2Q20252026" / "2Q2025-2026"  (angka kuartal duluan, baru Q)
+ * - "Q2 2025"                     (Q duluan, baru angka kuartal)
  * @param {string} name
  * @returns {string}
  */
 export function detectPeriod(name) {
-  const match = name.match(/Q(\d)\s*(\d{4})/i)
-  if (!match) return ''
   const qMap = { '1': '03', '2': '06', '3': '09', '4': '12' }
-  return `${match[2]}-${qMap[match[1]] ?? '01'}`
+
+  // Pola "2Q2025..." — kuartal sebelum huruf Q
+  let match = name.match(/(\d)Q(\d{4})/i)
+  if (match) {
+    return `${match[2]}-${qMap[match[1]] ?? '01'}`
+  }
+
+  // Pola "Q2 2025" — kuartal setelah huruf Q, wajib ada pemisah sebelum tahun
+  match = name.match(/Q(\d)[\s_-]+(\d{4})/i)
+  if (match) {
+    return `${match[2]}-${qMap[match[1]] ?? '01'}`
+  }
+
+  return ''
 }
 
 /**

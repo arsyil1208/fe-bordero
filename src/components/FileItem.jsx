@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { formatBytes, getExt, detectPeriod, detectCategory } from '../utils/fileUtils'
+import { COB_OPTIONS } from '../constants/data'
 
 const CATEGORY_STYLE = {
   all: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1' },
@@ -18,13 +19,14 @@ export default function FileItem({ file, onRemove, onChange }) {
   const ext = getExt(file.name)
 
   const [category, setCategory] = useState(() => detectCategory(file.name))
+  const [cob,      setCob]      = useState('')
   const [period,   setPeriod]   = useState(() => detectPeriod(file.name))
   const [recDate,  setRecDate]  = useState('')
 
   // Bubble up changes to parent
   useEffect(() => {
-    onChange({ category, period, recDate })
-  }, [category, onChange, period, recDate])
+    onChange({ category, cob, period, recDate })
+  }, [category, cob, period, recDate])
 
   const catStyle = CATEGORY_STYLE[category]
 
@@ -35,7 +37,7 @@ export default function FileItem({ file, onRemove, onChange }) {
     >
       {/* Extension badge */}
       <div
-        className="rounded-2 d-flex align-items-center justify-content-center shrink-0 fw-bold"
+        className="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
         style={{
           width: 40,
           height: 40,
@@ -49,7 +51,7 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* File info */}
-      <div className="grow" style={{ minWidth: 0 }}>
+      <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <div
           className="fw-semibold text-dark text-truncate"
           style={{ fontSize: 13 }}
@@ -65,7 +67,21 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* Controls */}
-      <div className="d-flex align-items-center gap-2 shrink-0 flex-wrap justify-content-end">
+      <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap justify-content-end">
+        {/* COB */}
+        <select
+          className="form-select form-select-sm"
+          value={cob}
+          onChange={(e) => setCob(e.target.value)}
+          title="Class of Business"
+          style={{ width: 130, fontSize: 12.5 }}
+        >
+          <option value="">Pilih COB</option>
+          {COB_OPTIONS.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+
         {/* Category */}
         <select
           className="form-select form-select-sm fw-semibold"

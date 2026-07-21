@@ -25,6 +25,13 @@ export const NAV_LINKS = [
   },
 ]
 
+// ── Opsi COB (Class of Business) untuk tiap file yang diupload ────────────────
+export const COB_OPTIONS = [
+  'Fire',
+  'tes',
+  'test'
+]
+
 // ── Filter options untuk halaman Bordero (output) ─────────────────────────────
 export const PRODUCTS = [
   { code: 'PR-01', name: 'Produk Contoh 1' },
