@@ -26,7 +26,7 @@ export default function FileItem({ file, onRemove, onChange }) {
   // Bubble up changes to parent
   useEffect(() => {
     onChange({ category, cob, period, recDate })
-  }, [category, cob, period, recDate])
+  }, [category, cob, onChange, period, recDate])
 
   const catStyle = CATEGORY_STYLE[category]
 
@@ -37,7 +37,7 @@ export default function FileItem({ file, onRemove, onChange }) {
     >
       {/* Extension badge */}
       <div
-        className="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+        className="rounded-2 d-flex align-items-center justify-content-center shrink-0 fw-bold"
         style={{
           width: 40,
           height: 40,
@@ -51,7 +51,7 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* File info */}
-      <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      <div className="grow" style={{ minWidth: 0 }}>
         <div
           className="fw-semibold text-dark text-truncate"
           style={{ fontSize: 13 }}
@@ -67,7 +67,7 @@ export default function FileItem({ file, onRemove, onChange }) {
       </div>
 
       {/* Controls */}
-      <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap justify-content-end">
+      <div className="d-flex align-items-center gap-2 shrink-0 flex-wrap justify-content-end">
         {/* COB */}
         <select
           className="form-select form-select-sm"
