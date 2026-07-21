@@ -45,6 +45,29 @@ export function detectPeriod(name) {
 }
 
 /**
+ * Auto-detect Tahun & Kuartal terpisah dari nama file, misal:
+ * - "2Q20252026" / "2Q2025-2026"  (angka kuartal duluan, baru Q)
+ * - "Q2 2025"                     (Q duluan, baru angka kuartal)
+ * @param {string} name
+ * @returns {{ year: string, quarter: string }}  quarter berformat "Q1".."Q4"
+ */
+export function detectQuarterYear(name) {
+  // Pola "2Q2025..." — kuartal sebelum huruf Q
+  let match = name.match(/(\d)Q(\d{4})/i)
+  if (match) {
+    return { year: match[2], quarter: `Q${match[1]}` }
+  }
+
+  // Pola "Q2 2025" — kuartal setelah huruf Q, wajib ada pemisah sebelum tahun
+  match = name.match(/Q(\d)[\s_-]+(\d{4})/i)
+  if (match) {
+    return { year: match[2], quarter: `Q${match[1]}` }
+  }
+
+  return { year: '', quarter: '' }
+}
+
+/**
  * Auto-detect category (premi | claim) from filename
  * @param {string} name
  * @returns {'premi'|'claim'}

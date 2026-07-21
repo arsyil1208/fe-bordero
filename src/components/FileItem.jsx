@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatBytes, getExt, detectPeriod, detectCategory } from '../utils/fileUtils'
+import { formatBytes, getExt, detectQuarterYear, detectCategory } from '../utils/fileUtils'
 import { COB_OPTIONS } from '../constants/data'
 
 const CATEGORY_STYLE = {
@@ -12,21 +12,22 @@ const CATEGORY_STYLE = {
  * @param {{
  *   file: File,
  *   onRemove: () => void,
- *   onChange: (meta: { category: string, period: string, recDate: string }) => void
+ *   onChange: (meta: { category: string, cob: string, year: string, quarter: string }) => void
  * }} props
  */
 export default function FileItem({ file, onRemove, onChange }) {
   const ext = getExt(file.name)
+  const detected = detectQuarterYear(file.name)
 
   const [category, setCategory] = useState(() => detectCategory(file.name))
   const [cob,      setCob]      = useState('')
-  const [period,   setPeriod]   = useState(() => detectPeriod(file.name))
-  const [recDate,  setRecDate]  = useState('')
+  const [year,     setYear]     = useState(detected.year)
+  const [quarter,  setQuarter]  = useState(detected.quarter)
 
   // Bubble up changes to parent
   useEffect(() => {
-    onChange({ category, cob, period, recDate })
-  }, [category, cob, onChange, period, recDate])
+    onChange({ category, cob, year, quarter })
+  }, [category, cob, year, quarter, onChange])
 
   const catStyle = CATEGORY_STYLE[category]
 
@@ -100,24 +101,27 @@ export default function FileItem({ file, onRemove, onChange }) {
           <option value="claim">Claim</option>
         </select>
 
-        {/* Period (month) */}
+        {/* Kuartal */}
         <input
-          type="month"
-          className="form-control form-control-sm"
-          value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          title="Periode"
-          style={{ width: 130, fontSize: 12.5 }}
+          type="text"
+          className="form-control form-control-sm text-center"
+          value={quarter}
+          onChange={(e) => setQuarter(e.target.value.toUpperCase().slice(0, 2))}
+          title="Kuartal"
+          placeholder="Kuartal"
+          style={{ width: 80, fontSize: 12.5 }}
         />
 
-        {/* Received date */}
+        {/* Tahun */}
         <input
-          type="date"
-          className="form-control form-control-sm"
-          value={recDate}
-          onChange={(e) => setRecDate(e.target.value)}
-          title="Tanggal Terima"
-          style={{ width: 135, fontSize: 12.5 }}
+          type="text"
+          inputMode="numeric"
+          className="form-control form-control-sm text-center"
+          value={year}
+          onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+          title="Tahun"
+          placeholder="Tahun"
+          style={{ width: 80, fontSize: 12.5 }}
         />
 
         {/* Remove button */}
